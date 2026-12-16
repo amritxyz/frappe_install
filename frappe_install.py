@@ -15,7 +15,7 @@ Usage:
 Presets live in ~/.frappe_presets.json . Picking one only ticks the
 options for you, you can still change them before installing.
 
-NORMAL mode:  arrows move, Enter/Space/i act, g/G top/bottom, q quit
+NORMAL mode:  j/k or arrows move, Enter/Space/i act, g/G top/bottom, q quit
 INSERT mode:  type, Enter saves, Esc or Ctrl+C cancels the edit,
               Ctrl+U clears to the start, Ctrl+W deletes a word
 
@@ -36,7 +36,7 @@ os.environ.setdefault("ESCDELAY", "25")  # make Esc respond right away
 # Set to True to allow "+ Add app" with a git URL (or run with --git-url).
 ENABLE_GIT_URL = False
 
-# "default" = no version flag, server's ERPNext version
+# "default" = no version flag, use whatever ERPNext the server's bench already has.
 DEFAULT_VERSION = "default"
 ERPNEXT_VERSIONS = [DEFAULT_VERSION, "version-15", "version-16"]
 LABEL_W = 28
@@ -45,24 +45,24 @@ PRESETS_FILE = os.path.join(os.path.expanduser("~"), ".frappe_presets.json")
 # Used when the presets file does not exist. Edit the real file to change them.
 EXAMPLE_PRESETS = {
     "presets": {
-		"ERPNext only": {
-			"erpnext": True,
-			"apps": [
-				"erpnext",
-				"custom_settings",
-				"customreports",
-				"mobile_dashboard",
-				"tunatheme",
-				"whitelabel",
-				"tuna_auth",
-				"cheque_management",
-				"nepalidate"
-			]
-		},
+        "ERPNext only": {
+            "erpnext": True,
+            "apps": [
+                "erpnext",
+                "custom_settings",
+                "customreports",
+                "mobile_dashboard",
+                "tunatheme",
+                "whitelabel",
+                "tuna_auth",
+                "cheque_management",
+                "nepalidate"
+            ]
+        },
     }
 }
 
-# colours for the exists / not exists labels (set up in run_menu)
+# colors for the exists / not exists labels (set up in run_menu)
 GOOD_ATTR = BAD_ATTR = 0
 
 
@@ -128,14 +128,25 @@ def app_branch(cfg, name):
 
 
 def detected_apps(cfg):
-    """Apps in the bench apps/ folder, minus frappe and erpnext (own rows)."""
+    """Apps the bench knows about, minus frappe and erpnext (own rows).
+
+    Uses sites/apps.txt (the bench's own list, in install order) and falls
+    back to the apps/ folder if that file is missing.
+    """
     try:
-        names = os.listdir(os.path.join(cfg.bench_dir, "apps"))
+        with open(os.path.join(cfg.bench_dir, "sites", "apps.txt")) as f:
+            names = [line.strip() for line in f if line.strip()]
     except OSError:
-        return []
-    return sorted(n for n in names
-                  if not n.startswith(".") and n not in ("frappe", "erpnext")
-                  and app_present(cfg, n))
+        try:
+            names = sorted(os.listdir(os.path.join(cfg.bench_dir, "apps")))
+        except OSError:
+            return []
+    out = []
+    for n in names:
+        if n not in out and not n.startswith(".") and n not in ("frappe", "erpnext") \
+                and app_present(cfg, n):
+            out.append(n)
+    return out
 
 
 def app_names(cfg):
@@ -267,8 +278,12 @@ def cycle(cfg, key, step):
         if name:
             apply_preset(cfg, name)
             return f"Preset applied: {name}"
+        # back to a clean slate: untick everything, drop the preset's extra apps
         cfg.preset = ""
-        return "No preset"
+        cfg.preset_apps = []
+        cfg.selected = set()
+        cfg.install_erpnext = False
+        return "No preset, all apps in this bench listed, none ticked"
     i = ERPNEXT_VERSIONS.index(cfg.erpnext_version)
     cfg.erpnext_version = ERPNEXT_VERSIONS[(i + step) % len(ERPNEXT_VERSIONS)]
     return ""
@@ -562,7 +577,7 @@ def setup_colors():
             curses.init_pair(2, curses.COLOR_RED, -1)
             GOOD_ATTR, BAD_ATTR = curses.color_pair(1), curses.color_pair(2)
     except curses.error:
-        pass  # no colours, the words still say it
+        pass  # no colors, the words still say it
 
 
 def run_menu(win, cfg):
