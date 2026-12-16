@@ -1,9 +1,8 @@
 {
 	"presets": {
-		/* tunatechnology
-		 * loyalty management
-		 * tunahms_crm
-		 */
+		/* tunatechnology */
+		/* loyalty management */
+		/* tunahms_crm */
 		"ERPNext only": {
 			"erpnext": true,
 			"apps": [
