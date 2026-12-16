@@ -1,0 +1,110 @@
+{
+	"presets": {
+		/* tunatechnology
+		 * loyalty management
+		 * tunahms_crm
+		 */
+		"ERPNext only": {
+			"erpnext": true,
+			"apps": [
+				"erpnext",
+				"custom_settings",
+				"customreports",
+				"mobile_dashboard",
+				"tunatheme",
+				"whitelabel",
+				"tuna_auth",
+				"cheque_management",
+				"nepalidate"
+			]
+		},
+		"Sajha Menu POS": {
+			"erpnext": true,
+			"version": "version-16",
+			"apps": [
+				"erpnext",
+				"sajha_menu",
+				"tunahms",
+				"hms_reports",
+				"whitelabel",
+				"customreports",
+				"tunatheme",
+				"mobile_dashboard",
+				"custom_settings",
+				"tuna_auth",
+				"cheque_management",
+				"nepalidate"
+			]
+		},
+		"Tuna HMS": {
+			"erpnext": true,
+			"version": "version-16",
+			"apps": [
+				"erpnext",
+				"sajha_menu",
+				"tunahms",
+				"hms_reports",
+				"whitelabel",
+				"customreports",
+				"tunatheme",
+				"mobile_dashboard",
+				"custom_settings",
+				"tuna_auth",
+				"cheque_management",
+				"nepalidate"
+			]
+		},
+		"Dairy": {
+			"erpnext": true,
+			"version": "version-16",
+			"apps": [
+				"erpnext",
+				"whitelabel",
+				"customreports",
+				"tunatheme",
+				"dairy_tuna",
+				"nepalidate",
+				"custom_settings",
+				"mobile_dashboard",
+				"tuna_auth",
+				"cheque_management"
+			]
+		},
+		"IRD Site": {
+			"erpnext": true,
+			"version": "version-16",
+			"apps": [
+				"erpnext",
+				"ird_compliance",
+				"whitelabel",
+				"customreports",
+				"tunatheme",
+				"ird_reports",
+				"dairy_tuna",
+				"custom_settings",
+				"mobile_dashboard",
+				"tuna_auth",
+				"cheque_management",
+				"nepalidate"
+			]
+		},
+		"HRMS": {
+			"erpnext": true,
+			"version": "version-16",
+			"apps": [
+				"erpnext",
+				"hrms",
+				"whitelabel",
+				"customreports",
+				"tunatheme",
+				"ird_reports",
+				"dairy_tuna",
+				"custom_settings",
+				"mobile_dashboard",
+				"tuna_auth",
+				"cheque_management",
+				"nepalidate"
+			]
+		}
+	}
+}
