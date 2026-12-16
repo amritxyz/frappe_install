@@ -12,10 +12,10 @@ Usage:
   ./install_site.py --init-presets   write an example presets file
   ./install_site.py --presets FILE   use another presets file
 
-Presets live in ~/.frappe_install_site.json. Picking one only ticks the
+Presets live in ~/.frappe_presets.json . Picking one only ticks the
 options for you, you can still change them before installing.
 
-NORMAL mode:  j/k or arrows move, Enter/Space/i act, g/G top/bottom, q quit
+NORMAL mode:  arrows move, Enter/Space/i act, g/G top/bottom, q quit
 INSERT mode:  type, Enter saves, Esc or Ctrl+C cancels the edit,
               Ctrl+U clears to the start, Ctrl+W deletes a word
 
@@ -36,24 +36,29 @@ os.environ.setdefault("ESCDELAY", "25")  # make Esc respond right away
 # Set to True to allow "+ Add app" with a git URL (or run with --git-url).
 ENABLE_GIT_URL = False
 
-ERPNEXT_VERSIONS = ["version-15", "version-16"]
+# "default" = no version flag, server's ERPNext version
+DEFAULT_VERSION = "default"
+ERPNEXT_VERSIONS = [DEFAULT_VERSION, "version-15", "version-16"]
 LABEL_W = 28
-PRESETS_FILE = os.path.join(os.path.expanduser("~"), ".frappe_install_site.json")
+PRESETS_FILE = os.path.join(os.path.expanduser("~"), ".frappe_presets.json")
 
 # Used when the presets file does not exist. Edit the real file to change them.
 EXAMPLE_PRESETS = {
     "presets": {
-        "Sajha Menu": {
-            "erpnext": True,
-            "version": "version-15",
-            "apps": ["sajha_menu", "tunahms"],
-        },
-        "Simple POS": {
-            "erpnext": True,
-            "version": "version-15",
-            "apps": ["simple_pos"],
-        },
-        "ERPNext only": {"erpnext": True, "apps": []},
+		"ERPNext only": {
+			"erpnext": True,
+			"apps": [
+				"erpnext",
+				"custom_settings",
+				"customreports",
+				"mobile_dashboard",
+				"tunatheme",
+				"whitelabel",
+				"tuna_auth",
+				"cheque_management",
+				"nepalidate"
+			]
+		},
     }
 }
 
@@ -68,7 +73,7 @@ class Config:
     db_root_password: str = "tuna"
     admin_password: str = "admin"
     install_erpnext: bool = False
-    erpnext_version: str = "version-15"
+    erpnext_version: str = DEFAULT_VERSION
     selected: set = field(default_factory=set)  # ticked app names
     added: list = field(default_factory=list)   # apps added by hand
     urls: dict = field(default_factory=dict)    # app name -> git url
@@ -141,12 +146,21 @@ def app_names(cfg):
     return names
 
 
+def pinned(cfg):
+    """True when a specific ERPNext version was chosen."""
+    return cfg.erpnext_version != DEFAULT_VERSION
+
+
+def erpnext_label(cfg):
+    return cfg.erpnext_version if pinned(cfg) else "default branch"
+
+
 def status(cfg, name):
     """'exists (branch)' or 'not exists' for an app in the bench."""
     if app_present(cfg, name):
         return f"exists ({app_branch(cfg, name) or 'detached'})"
     if name == "erpnext":
-        return f"not exists - will fetch {cfg.erpnext_version}"
+        return f"not exists - will fetch ({erpnext_label(cfg)})"
     if cfg.git_url and cfg.urls.get(name):
         return "not exists - will fetch"
     return "not exists"
@@ -170,6 +184,8 @@ def parse_presets(data):
     if not isinstance(raw, dict):
         return presets, ['presets file needs a top-level "presets" object']
     for name, item in raw.items():
+        if name.startswith("_"):
+            continue              # "_note": "..." entries are just comments
         if not isinstance(item, dict):
             warnings.append(f"preset '{name}' skipped (not an object)")
             continue
@@ -200,12 +216,16 @@ def load_presets(path):
     """Returns (presets, notice). Never raises."""
     try:
         with open(path) as f:
-            data = json.load(f)
+            text = f.read()
+        data = json.loads(text)
     except FileNotFoundError:
         presets, _ = parse_presets(EXAMPLE_PRESETS)
-        return presets, f"No {path}, using examples (run with --init-presets to create it)"
-    except (OSError, ValueError) as e:
-        return {}, f"Could not read presets: {e}"
+        return presets, f"No presets file at {path}, showing examples (--presets FILE or --init-presets)"
+    except json.JSONDecodeError as e:
+        hint = " (JSON has no comments)" if "/*" in text or "//" in text else ""
+        return {}, f"{os.path.basename(path)} line {e.lineno}: {e.msg}{hint}"
+    except OSError as e:
+        return {}, f"Could not read {path}: {e.strerror}"
     presets, warnings = parse_presets(data)
     notice = warnings[0] if warnings else ""
     if not presets and not notice:
@@ -264,7 +284,7 @@ def validate(cfg):
         errs.append("MariaDB root password is required")
     if not cfg.admin_password:
         errs.append("Administrator password is required")
-    if cfg.install_erpnext:
+    if cfg.install_erpnext and pinned(cfg):
         frappe = app_branch(cfg, "frappe")
         if frappe and frappe.startswith("version-") and frappe != cfg.erpnext_version:
             errs.append(f"Bench frappe is {frappe}, so ERPNext must be {frappe}")
@@ -371,6 +391,8 @@ def draw(win, cfg, st):
 
     win.erase()
     put(win, 0, 2, "Frappe setup", curses.A_BOLD)
+    if cfg.notice:
+        put(win, 1, 2, cfg.notice, curses.A_BOLD)
     cursor = None
 
     for i in range(st.top, min(len(rows), st.top + body_h)):
@@ -549,7 +571,6 @@ def run_menu(win, cfg):
     win.keypad(True)
     setup_colors()
     st = State()
-    st.msg = cfg.notice
 
     while True:
         rows = menu_rows(cfg)
@@ -584,8 +605,8 @@ def build_steps(cfg):
     chosen = [n for n in app_names(cfg) if n in cfg.selected]
 
     if cfg.install_erpnext and not app_present(cfg, "erpnext"):
-        add(f"Fetch erpnext ({cfg.erpnext_version})",
-            ["bench", "get-app", "--branch", cfg.erpnext_version, "erpnext"])
+        flag = ["--branch", cfg.erpnext_version] if pinned(cfg) else []
+        add(f"Fetch erpnext ({erpnext_label(cfg)})", ["bench", "get-app", *flag, "erpnext"])
     for n in chosen:
         if cfg.git_url and cfg.urls.get(n) and not app_present(cfg, n):
             add(f"Fetch {n}", ["bench", "get-app", cfg.urls[n]])
@@ -658,9 +679,6 @@ def main():
 
     cfg = Config(git_url=ENABLE_GIT_URL or args.git_url)
     cfg.presets, cfg.notice = load_presets(args.presets)
-    frappe = app_branch(cfg, "frappe")
-    if frappe in ERPNEXT_VERSIONS:
-        cfg.erpnext_version = frappe  # default to what the bench runs
 
     if not curses.wrapper(run_menu, cfg):
         print("Aborted.")

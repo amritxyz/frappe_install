@@ -1,8 +1,6 @@
 {
 	"presets": {
-		/* tunatechnology */
-		/* loyalty management */
-		/* tunahms_crm */
+		"_todo": "tunatechnology, loyalty management, tunahms_crm",
 		"ERPNext only": {
 			"erpnext": true,
 			"apps": [
@@ -19,7 +17,6 @@
 		},
 		"Sajha Menu POS": {
 			"erpnext": true,
-			"version": "version-16",
 			"apps": [
 				"erpnext",
 				"sajha_menu",
@@ -37,7 +34,6 @@
 		},
 		"Tuna HMS": {
 			"erpnext": true,
-			"version": "version-16",
 			"apps": [
 				"erpnext",
 				"sajha_menu",
@@ -55,7 +51,6 @@
 		},
 		"Dairy": {
 			"erpnext": true,
-			"version": "version-16",
 			"apps": [
 				"erpnext",
 				"whitelabel",
@@ -71,7 +66,6 @@
 		},
 		"IRD Site": {
 			"erpnext": true,
-			"version": "version-16",
 			"apps": [
 				"erpnext",
 				"ird_compliance",
@@ -89,7 +83,6 @@
 		},
 		"HRMS": {
 			"erpnext": true,
-			"version": "version-16",
 			"apps": [
 				"erpnext",
 				"hrms",
