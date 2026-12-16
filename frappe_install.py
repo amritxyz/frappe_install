@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-install_site.py - interactive Frappe site setup.
+frappe_install.py - interactive Frappe site setup.
 
 Pick options in the menu, choose Install, review the plan, confirm.
 If a step fails you can retry, skip or abort.
 
 Usage:
-  ./install_site.py                  run it
-  ./install_site.py --dry-run        print the commands, run nothing
-  ./install_site.py --git-url        allow adding apps by git URL
-  ./install_site.py --init-presets   write an example presets file
-  ./install_site.py --presets FILE   use another presets file
+  ./frappe_install.py                  run it
+  ./frappe_install.py --dry-run        print the commands, run nothing
+  ./frappe_install.py --git-url        allow adding apps by git URL
+  ./frappe_install.py --init-presets   write an example presets file
+  ./frappe_install.py --presets FILE   use another presets file
 
 Presets live in ~/.frappe_presets.json . Picking one only ticks the
 options for you, you can still change them before installing.
