@@ -4,6 +4,7 @@ SCRIPT_FILE="$HOME/.local/bin/frappe_install.py"
 SCRIPT_URL="https://raw.githubusercontent.com/amritxyz/frappe_install/refs/heads/main/src/frappe_install.py"
 
 if [ -f "$SCRIPT_FILE" ]; then
+	chmod -x "$SCRIPT_FILE"
 	mv "$SCRIPT_FILE" "$SCRIPT_FILE.bak"
 fi
 
