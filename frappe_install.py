@@ -106,8 +106,7 @@ class Row(NamedTuple):
 NOT_SELECTABLE = ("sep", "head")
 
 
-# ---------- looking at the bench ----------
-
+# looking at the bench
 def app_dir(cfg, name):
     return os.path.join(cfg.bench_dir, "apps", name)
 
@@ -186,8 +185,7 @@ def parse_app(text):
     return text, ""
 
 
-# ---------- presets ----------
-
+# presets
 def parse_presets(data):
     """Turn the JSON data into {name: Preset}. Returns (presets, warnings)."""
     presets, warnings = {}, []
@@ -312,8 +310,7 @@ def validate(cfg):
     return errs
 
 
-# ---------- menu rows ----------
-
+# menu rows
 def mask(s):
     return "*" * len(s) if s else "(not set)"
 
@@ -357,8 +354,7 @@ def menu_rows(cfg):
     return rows
 
 
-# ---------- screen ----------
-
+# screen
 class State:
     def __init__(self):
         self.sel = 0
@@ -449,8 +445,7 @@ def draw(win, cfg, st):
     win.refresh()
 
 
-# ---------- key handling ----------
-
+# key handling
 ESC, CTRL_C, CTRL_A, CTRL_E, CTRL_U, CTRL_W = 27, 3, 1, 5, 21, 23
 ENTER = (10, 13, curses.KEY_ENTER)
 BACKSPACE = (127, 8, curses.KEY_BACKSPACE)
@@ -473,7 +468,7 @@ def save_edit(cfg, st, row):
         return
 
     if row.kind == "secret":
-        value = st.buf            # passwords keep their spaces
+        value = st.buf            # passwords keep spaces
     else:
         value = st.buf.strip()
     if not value:
@@ -608,8 +603,7 @@ def run_menu(win, cfg):
                 return result == "install"
 
 
-# ---------- running the steps ----------
-
+# running the steps
 def build_steps(cfg):
     """List of (description, command, command shown to the user)."""
     steps = []

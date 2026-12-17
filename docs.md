@@ -26,20 +26,20 @@ An interactive terminal tool that sets up a new Frappe site. It works like `arch
 
 ## The menu
 
-| Row | What it does |
-|---|---|
-| Bench directory | Where the bench lives. `~` is expanded. The app list refreshes when you change it. |
-| Site name | The site domain. Required. |
-| MariaDB root password | Hidden while typing. Starts as `tuna`. |
-| Administrator password | Hidden while typing. Starts as `admin`. |
-| Preset | Cycles through presets from the JSON file. Ticks the options below for you. |
-| ERPNext | Tick to install ERPNext. Shows `exists` or `not exists`. |
-| ERPNext version | `default`, `version-15` or `version-16`. See below. |
-| Apps | One tickable row per app in the bench, each with its status. |
-| + Add app | Only shown when the git feature is on. |
-| Production (nginx) | Tick to set up and reload nginx. |
-| Let's Encrypt | Tick to issue a certificate. |
-| Install / Abort | Start, or quit. |
+| Row                    | What it does                                                                       |
+|------------------------|------------------------------------------------------------------------------------|
+| Bench directory        | Where the bench lives. `~` is expanded. The app list refreshes when you change it. |
+| Site name              | The site domain. Required.                                                         |
+| MariaDB root password  | Hidden while typing. Starts as `tuna`.                                             |
+| Administrator password | Hidden while typing. Starts as `admin`.                                            |
+| Preset                 | Cycles through presets from the JSON file. Ticks the options below for you.        |
+| ERPNext                | Tick to install ERPNext. Shows `exists` or `not exists`.                           |
+| ERPNext version        | `default`, `version-15` or `version-16`. See below.                                |
+| Apps                   | One tickable row per app in the bench, each with its status.                       |
+| + Add app              | Only shown when the git feature is on.                                             |
+| Production (nginx)     | Tick to set up and reload nginx.                                                   |
+| Let's Encrypt          | Tick to issue a certificate.                                                       |
+| Install / Abort        | Start, or quit.                                                                    |
 
 ### Status labels
 
@@ -93,22 +93,22 @@ The screen has a vim-style mode badge at the bottom.
 
 **NORMAL**
 
-| Key | Action |
-|---|---|
-| `j` / `k` or arrows | Move |
-| `Enter`, `Space`, `i` | Edit, tick, or cycle |
-| `h` / `l` or arrows | Previous / next on choice rows (preset, version) |
-| `g` / `G` | Top / bottom |
-| `q` or `Ctrl+C` | Quit |
+| Key                   | Action                                           |
+|-----------------------|--------------------------------------------------|
+| `j` / `k` or arrows   | Move                                             |
+| `Enter`, `Space`, `i` | Edit, tick, or cycle                             |
+| `h` / `l` or arrows   | Previous / next on choice rows (preset, version) |
+| `g` / `G`             | Top / bottom                                     |
+| `q` or `Ctrl+C`       | Quit                                             |
 
 **INSERT** (typing in a field)
 
-| Key | Action |
-|---|---|
-| `Enter` | Save. An empty entry keeps the old value. |
-| `Esc` or `Ctrl+C` | Cancel the edit only |
-| `Ctrl+U` / `Ctrl+W` | Clear to start / delete a word |
-| Arrows, Home, End, Backspace, Delete | Edit as usual |
+| Key                                  | Action                                    |
+|--------------------------------------|-------------------------------------------|
+| `Enter`                              | Save. An empty entry keeps the old value. |
+| `Esc` or `Ctrl+C`                    | Cancel the edit only                      |
+| `Ctrl+U` / `Ctrl+W`                  | Clear to start / delete a word            |
+| Arrows, Home, End, Backspace, Delete | Edit as usual                             |
 
 Passwords keep any spaces you type.
 
